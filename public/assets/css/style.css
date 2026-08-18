@@ -1,0 +1,73 @@
+/* Navbar */
+#navlogo {
+  font-weight: 700;        /* Replaces fw-bold */
+  color: #ffd104;          
+  text-align: center;      /* Replaces text-center */
+  line-height: 1.25;       /* Replaces lh-sm */
+}
+
+#custom-nav {
+  background-color: #141414; /* Replaces bg-dark */
+  border-bottom: 2px solid #444444 !important; /* Thicker, dark gray line */
+}
+
+/* 1. Changes all normal links */
+#custom-nav .navbar-nav .nav-link {
+  color: #f3f2ec !important; /* Replace with your color (e.g., Gold) */
+}
+
+/* 2. Changes the link color when you hover over it */
+#custom-nav .navbar-nav .nav-link:hover {
+  color: #fc172a !important; /* Color on hover (e.g., White) */
+}
+
+/* 3. Changes the link color for the current active page */
+#custom-nav .navbar-nav .nav-link.active {
+  color: #fd4f4f !important; /* Active page color (e.g., Green) */
+}
+
+#inqr-btn {
+  background-color: #fc172a; /* Replace with your desired color */
+  color: #ffffff; /* Text color */
+  border: none; /* Remove border */
+  padding: 1rem 2rem; /* Adjust padding as needed */
+}
+
+#custom-nav, 
+#custom-nav .nav-link, 
+#custom-nav .navbar-brand, 
+#custom-nav .btn {
+  font-family: 'Lexend Exa', sans-serif !important;
+}
+
+/*Index*/
+#hero-section {
+  position: relative;
+  overflow: hidden; /* Prevents the image from breaking your site's horizontal scroll layout */
+  background-color: #191919;
+  background-image: radial-gradient(circle, #252525 0%, #191919 50%);
+  color: #ffffff;
+  min-height: 100vh; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Adds the thicker, dark gray line exactly at the bottom of the radial screen */
+  border-bottom: 2px solid #444444 !important; 
+}
+
+.hero-rooster-img {
+  position: absolute;
+  bottom: 0;         /* Snaps the bottom edge of the image directly onto the gray line */
+  right: 0;          /* Snaps it to the far right side of the screen */
+  height: 90%;       /* Makes it much larger relative to the screen height */
+  width: auto;       /* Maintains the perfect image aspect ratio without squishing */
+  object-fit: contain;
+  z-index: 1;        /* Keeps the image cleanly layered above the background */
+}
+
+/*body*/
+body {
+  background-color: #191919; /* Deep matte black/gray */
+  color: #f8f9fa;            /* Soft off-white text color for readability */
+}
