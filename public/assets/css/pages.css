@@ -1,0 +1,651 @@
+/* =========================================================
+   Peterson Gamefarm — Inner Page Styles
+   (Home hero, navbar, footer are untouched — see style.css)
+========================================================= */
+
+:root {
+  --gf-red: #fc172a;
+  --gf-red-dim: #d3121f;
+  --gf-gold: #ffd104;
+  --gf-bg: #191919;
+  --gf-bg-alt: #141414;
+  --gf-surface: #1c1b1b;
+  --gf-surface-high: #242424;
+  --gf-border: rgba(255, 255, 255, 0.08);
+  --gf-text: #f8f9fa;
+  --gf-text-muted: rgba(243, 242, 236, 0.7);
+}
+
+.gf-heading,
+.gf-label,
+.gf-btn {
+  font-family: 'Lexend Exa', sans-serif !important;
+}
+.gf-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Page Hero ---------- */
+.pg-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--gf-bg);
+  background-image: radial-gradient(circle, #252525 0%, #191919 60%);
+  border-bottom: 2px solid #333333;
+  padding: 150px 0 90px;
+}
+
+.pg-hero.pg-hero-sm {
+  padding: 140px 0 60px;
+}
+
+.pg-hero .gf-eyebrow {
+  color: var(--gf-red);
+}
+
+.pg-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.pg-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+}
+
+.pg-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--gf-bg) 0%, rgba(25, 25, 25, 0.85) 55%, rgba(25, 25, 25, 0.4) 100%);
+}
+
+.pg-hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Section basics ---------- */
+.gf-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gf-red);
+  display: inline-block;
+}
+
+.gf-heading {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.gf-divider {
+  width: 56px;
+  height: 3px;
+  background-color: var(--gf-red);
+  border: none;
+  opacity: 1;
+}
+
+.gf-section {
+  padding: 80px 0;
+}
+
+.gf-section-alt {
+  background-color: var(--gf-bg-alt);
+  border-top: 1px solid var(--gf-border);
+  border-bottom: 1px solid var(--gf-border);
+}
+
+/* ---------- Buttons ---------- */
+.gf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--gf-red);
+  color: #ffffff !important;
+  border: none;
+  padding: 0.9rem 1.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0.25rem;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.gf-btn:hover {
+  filter: brightness(1.12);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.gf-btn-outline {
+  background-color: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff !important;
+}
+
+.gf-btn-outline:hover {
+  border-color: var(--gf-red);
+  color: #ffffff !important;
+}
+
+.gf-link-arrow {
+  color: var(--gf-red);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.gf-link-arrow:hover {
+  color: var(--gf-gold);
+  gap: 0.65rem;
+}
+
+/* ---------- Placeholder photo frame (no external imagery available) ---------- */
+.gf-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gf-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 25% 20%, rgba(252, 23, 42, 0.12), transparent 55%);
+}
+
+.gf-frame i {
+  position: relative;
+  font-size: 2.25rem;
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.gf-frame .gf-frame-caption {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+}
+
+.gf-frame .gf-frame-caption .cap-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 0.15rem;
+}
+
+.gf-frame .gf-frame-caption .cap-title {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+.gf-card {
+  background-color: var(--gf-surface);
+  border: 1px solid var(--gf-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  height: 100%;
+}
+
+.gf-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(252, 23, 42, 0.4);
+}
+
+.gf-card .gf-frame {
+  border-radius: 0;
+  height: 220px;
+}
+
+.gf-card-body {
+  padding: 1.75rem;
+}
+
+.gf-card-body h3 {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.gf-card-body p {
+  color: var(--gf-text-muted);
+  font-size: 0.92rem;
+}
+
+.gf-card-foot {
+  border-top: 1px solid var(--gf-border);
+  padding-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gf-card-foot .gf-tag {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.gf-card-foot i {
+  color: var(--gf-red);
+  transition: transform 0.2s ease;
+}
+
+.gf-card:hover .gf-card-foot i {
+  transform: translateX(4px);
+}
+
+/* ---------- Bento grid (About > Method) ---------- */
+.gf-bento {
+  background-color: var(--gf-surface);
+  border: 1px solid var(--gf-border);
+  border-radius: 0.5rem;
+  padding: 2rem;
+  height: 100%;
+  min-height: 260px;
+}
+
+.gf-bento.gf-bento-photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+  padding: 0;
+}
+
+.gf-bento.gf-bento-photo .gf-bento-media {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+}
+
+.gf-bento.gf-bento-photo .gf-bento-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #0e0e0e 5%, rgba(14, 14, 14, 0.15) 70%);
+}
+
+.gf-bento.gf-bento-photo .gf-bento-content {
+  position: relative;
+  z-index: 2;
+  padding: 2rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.gf-bento-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--gf-surface-high);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--gf-red);
+  margin-bottom: 1.25rem;
+}
+
+.gf-bento h3 {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.gf-bento p {
+  color: var(--gf-text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 0;
+}
+.gf-bento.gf-bento-photo .gf-bento-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* ---------- Info / sidebar panel (Bloodline detail) ---------- */
+.gf-panel {
+  background-color: #201f1f;
+  border: 1px solid var(--gf-border);
+  border-radius: 0.5rem;
+  padding: 2rem;
+}
+
+.gf-panel h3 {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gf-border);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.gf-panel dl {
+  margin-bottom: 0;
+}
+
+.gf-panel dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gf-red);
+  margin-bottom: 0.3rem;
+}
+
+.gf-panel dd {
+  color: #ffffff;
+  font-weight: 500;
+  margin-bottom: 1.35rem;
+}
+
+.gf-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--gf-red);
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+/* ---------- Trait cards ---------- */
+.gf-trait {
+  background-color: var(--gf-surface);
+  border: 1px solid var(--gf-border);
+  border-radius: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  transition: background-color 0.25s ease;
+  height: 100%;
+}
+
+.gf-trait:hover {
+  background-color: var(--gf-surface-high);
+}
+
+.gf-trait .gf-icon-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--gf-surface-high);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.5rem;
+  color: var(--gf-red);
+}
+
+.gf-trait h3 {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  margin-bottom: 0.75rem;
+}
+
+.gf-trait p {
+  color: var(--gf-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+
+/* ---------- CTA banner ---------- */
+.gf-cta {
+  background-color: var(--gf-surface);
+  border-left: 4px solid var(--gf-red);
+  border-radius: 0.25rem;
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.gf-cta h2 {
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gf-cta p {
+  color: var(--gf-text-muted);
+  margin-bottom: 0;
+}
+
+/* ---------- Horizontal scroll rails (Videos) ---------- */
+.gf-rail {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gf-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.gf-rail-item {
+  flex: 0 0 300px;
+}
+
+.gf-rail-item-short {
+  flex: 0 0 180px;
+}
+
+.gf-video-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+  margin-bottom: 0.9rem;
+}
+
+.gf-video-thumb .gf-frame {
+  border-radius: 0;
+  height: 100%;
+}
+
+.gf-video-duration {
+  position: absolute;
+  bottom: 0.6rem;
+  right: 0.6rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: #ffffff;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.2rem;
+  z-index: 2;
+}
+
+.gf-video-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.gf-video-play span {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--gf-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.gf-video-title {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.gf-video-meta {
+  color: var(--gf-text-muted);
+  font-size: 0.82rem;
+}
+
+/* Short (vertical) card */
+.gf-short-thumb {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+  border: 1px solid var(--gf-border);
+}
+
+.gf-short-thumb .gf-frame {
+  border-radius: 0;
+  height: 100%;
+}
+
+.gf-short-overlay {
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 2;
+}
+
+.gf-short-overlay h4 {
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.gf-short-overlay span {
+  color: var(--gf-text-muted);
+  font-size: 0.76rem;
+}
+
+/* Main player (Videos hero) */
+.gf-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--gf-border);
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+.gf-player .gf-frame {
+  border-radius: 0;
+  height: 100%;
+}
+
+.gf-player-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 1.5rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.55) 60%, transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.gf-player-info h3 {
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.gf-player-info p {
+  color: var(--gf-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0;
+  max-width: 480px;
+}
+
+.gf-player-badge {
+  color: #ffffff;
+  background: rgba(20, 20, 20, 0.7);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.25rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.gf-player-play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.gf-player-play span {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background-color: rgba(252, 23, 42, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 2.2rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767.98px) {
+  .pg-hero {
+    padding: 120px 0 56px;
+  }
+  .gf-section {
+    padding: 56px 0;
+  }
+  .gf-cta {
+    padding: 2rem;
+  }
+  .gf-rail-item {
+    flex-basis: 260px;
+  }
+}

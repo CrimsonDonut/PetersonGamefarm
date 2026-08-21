@@ -7,21 +7,18 @@
 }
 
 #custom-nav {
-  background-color: #141414; /* Replaces bg-dark */
-  border-bottom: 2px solid #444444 !important; /* Thicker, dark gray line */
+  background-color: #141414; 
+  border-bottom: 1px solid #3C3C3C !important; 
 }
 
-/* 1. Changes all normal links */
 #custom-nav .navbar-nav .nav-link {
-  color: #f3f2ec !important; /* Replace with your color (e.g., Gold) */
+  color: #f3f2ec !important; 
 }
 
-/* 2. Changes the link color when you hover over it */
 #custom-nav .navbar-nav .nav-link:hover {
-  color: #fc172a !important; /* Color on hover (e.g., White) */
+  color: #fc172a !important; 
 }
 
-/* 3. Changes the link color for the current active page */
 #custom-nav .navbar-nav .nav-link.active {
   color: #fd4f4f !important; /* Active page color (e.g., Green) */
 }
@@ -40,7 +37,141 @@
   font-family: 'Lexend Exa', sans-serif !important;
 }
 
-/*Index*/
+/* footer*/
+#custom-footer {
+  background-color: #141414;
+  border-top: 1px solid #3C3C3C !important;
+  font-family: 'Lexend Exa', sans-serif !important;
+}
+
+#footer-logo {
+  font-size: 32px;
+  font-weight: 700;        
+  color: #ffd104 !important;          
+  line-height: 1.25;       
+}
+
+#footer-logo span {
+  font-size: inherit;
+  color: #ffd104 !important;
+}
+
+.footer-heading {
+  color: #ffd104 !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.footer-text {
+  color: #f3f2ec !important;
+  opacity: 0.7;
+}
+
+.footer-divider {
+  border-color: #3C3C3C !important;
+  opacity: 1;
+}
+
+
+.footer-link {
+  text-decoration: none;
+  color: #f3f2ec !important; 
+  font-size: 0.88rem;
+  transition: color 0.2s ease-in-out;
+  display: inline-block;
+}
+
+.footer-link:hover {
+  color: #fc172a !important; 
+}
+
+.footer-link.active {
+  color: #fd4f4f !important;
+}
+
+#footer-inqr-btn {
+  background-color: #fc172a;
+  color: #ffffff !important;
+  border: none;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.85rem;
+  font-family: 'Lexend Exa', sans-serif !important;
+  transition: opacity 0.2s ease;
+}
+
+#footer-inqr-btn:hover {
+  opacity: 0.9;
+}
+
+.contact-section {
+  font-family: 'Lexend Exa', sans-serif !important;
+}
+
+.contact-section ul li i {
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.contact-section ul li a:hover {
+  color: #fc172a !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.contact-title {
+  font-family: 'Lexend Exa', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 400 !important; /* Regular weight */
+  color: #ffffff !important;
+  text-transform: none; /* Keeps it exactly as typed "Contact Us" */
+}
+
+.contact-list {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  color: #f3f2ec !important;
+  opacity: 0.85;
+}
+
+.contact-list li a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s ease-in-out;
+}
+
+.contact-list li a:hover {
+  color: #fc172a !important; 
+}
+
+.contact-list li i {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/*Hero Section*/
+.hero-desc, 
+.hero-list,
+.hero-desc strong,
+.hero-list strong,
+.hero-list li,
+#hero-section .col-lg-6 strong {
+  font-family: 'Lexend Exa', sans-serif !important;
+  font-weight: 500 !important; /* Medium weight (overrides bold 700) */
+  letter-spacing: -0.16em;     /* CSS equivalent of -16% tracking */
+  color: #ffe6e6 !important;    /* Applied requested color */
+  opacity: 1 !important;        /* Ensures full color visibility */
+}
+
+.hero-desc, 
+.hero-list {
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.hero-list li {
+    list-style: none;
+}
+
 #hero-section {
   position: relative;
   overflow: hidden; /* Prevents the image from breaking your site's horizontal scroll layout */
@@ -64,6 +195,35 @@
   width: auto;       /* Maintains the perfect image aspect ratio without squishing */
   object-fit: contain;
   z-index: 1;        /* Keeps the image cleanly layered above the background */
+}
+/* Video Thumbnails (Index) */
+.video-card {
+    width: 140px;
+    height: 80px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.video-card:hover {
+    transform: scale(1.03);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.video-card .video-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.play-btn {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
 }
 
 /*body*/

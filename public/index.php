@@ -16,17 +16,54 @@
 </head>
 <body>
     <?php require '../includes/navbar.php'; ?>
+    
+
 <!-- Radial Background -->
 <div id="hero-section" class="py-5 position-relative"> <!-- Added position-relative -->
     <div class="container py-4">
         <div class="row align-items-center">
             
-            <!-- Keep your left side text column exactly like this -->
-            <div class="col-lg-6 text-start">
-                <h1 class="display-4 fw-bold text-uppercase mb-1">Dominant</h1>
-                <h1 class="display-4 fw-bold text-uppercase text-danger mb-4">Fowls</h1>
-                <p class="lead">Welcome to Peterson Gamefarm, a premium gamefowl farm in Tanauan, Batangas. Built for speed, power, and ultimate gameness.</p>
+        <!-- Left side text column -->
+        <div class="col-lg-6 text-start text-white pe-lg-4">
+            <!-- Main Heading -->
+            <h1 class="display-4 fw-bold text-uppercase mb-0">Dominant</h1>
+            <h1 class="display-4 fw-bold text-uppercase text-danger mb-4">Fowls</h1>
+
+            <!-- Subtitle / Main Description -->
+            <p class="hero-desc text-light opacity-75 mb-3">
+                Peterson Gamefarm breeds elite, battle-tested fighting cocks and supplies top-tier conditioning vitamins to keep your fowl in peak health.
+            </p>
+
+            <!-- Breeding Philosophy -->
+            <div class="mb-3">
+                <p class="hero-desc text-light opacity-75 mb-0">
+                    <strong class="text-white">Breeding Philosophy</strong> Uncompromised genetic selection. We pair strictly proven bloodlines to produce fast, power-packed, and intelligent gamefowl built to win.
+                </p>
             </div>
+
+            <!-- Why Choose Us? List -->
+            <div class="mb-4">
+                <strong class="text-white d-block mb-2">Why Choose Us?</strong>
+                <ul class="list-unstyled hero-list ps-1 mb-0 opacity-75 text-light">
+                    <li class="mb-1"><span class="me-2">•</span><strong>Proven Bloodlines:</strong> Bred for power, speed, and gameness.</li>
+                    <li class="mb-1"><span class="me-2">•</span><strong>Essential Vitamins:</strong> Quality supplements for stamina and immunity.</li>
+                    <li class="mb-1"><span class="me-2">•</span><strong>Peak Condition:</strong> Range-raised for ultimate endurance and athletic vigor.</li>
+                </ul>
+            </div>
+
+            <!-- Facebook Social Link -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="https://facebook.com/peterson.gf.2025" target="_blank" class="d-flex align-items-center gap-2 text-decoration-none text-white small">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#1877F2" viewBox="0 0 16 16">
+                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0 0 3.604 0 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
+                    </svg>
+                    <span class="fw-semibold">/peterson.gf.2025</span>
+                </a>
+                <span class="small text-light opacity-50">Peterson Gamefarm</span>
+            </div>
+
+ 
+        </div>
 
         </div>
     </div>
@@ -44,4 +81,7 @@
     <!-- Bootstrap Bundle JS with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+<footer>
+    <?php require '../includes/footer.php'; ?>
+    </footer>
 </html>
