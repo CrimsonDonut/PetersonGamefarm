@@ -1,11 +1,24 @@
 <?php
-require '../includes/bloodlines-data.php';
+require '../models/SQL_Bloodline.php';
 
 $slug = isset($_GET['slug']) ? $_GET['slug'] : '';
-if (!isset($bloodlines[$slug])) {
-    $slug = array_key_first($bloodlines);
+$bl = $slug !== '' ? gf_bloodline_find_by_slug($slug) : null;
+
+if ($bl === null) {
+    $all = gf_bloodline_all_by_slug();
+    $fallbackSlug = array_key_first($all);
+    $bl = $fallbackSlug !== null ? gf_bloodline_find_by_slug($fallbackSlug) : null;
 }
-$bl = $bloodlines[$slug];
+
+if ($bl === null) {
+    // No bloodlines in the database yet (or DB unreachable) — show a
+    // minimal placeholder instead of a fatal error.
+    $bl = [
+        'name' => 'No Bloodlines Yet', 'generation' => '', 'intro' => 'Check back soon.',
+        'source' => '', 'primary_traits' => '', 'base_cross' => '', 'status' => '',
+        'story' => [], 'traits' => [],
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

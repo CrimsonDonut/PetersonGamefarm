@@ -21,12 +21,6 @@
 .gf-btn {
   font-family: 'Lexend Exa', sans-serif !important;
 }
-.gf-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
 
 /* ---------- Page Hero ---------- */
 .pg-hero {
@@ -288,6 +282,13 @@
   background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
 }
 
+.gf-bento.gf-bento-photo .gf-bento-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .gf-bento.gf-bento-photo .gf-bento-media::after {
   content: "";
   position: absolute;
@@ -330,12 +331,27 @@
   font-size: 0.92rem;
   margin-bottom: 0;
 }
-.gf-bento.gf-bento-photo .gf-bento-media img {
+
+.gf-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #2a2a2a 0%, #131313 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gf-frame > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  object-position: center;
+  z-index: 1;
 }
+
 /* ---------- Info / sidebar panel (Bloodline detail) ---------- */
 .gf-panel {
   background-color: #201f1f;
@@ -632,6 +648,58 @@
   justify-content: center;
   color: #fff;
   font-size: 2.2rem;
+}
+
+/* ---------- Video lightbox modal ---------- */
+.gf-video-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.gf-video-modal.is-open {
+  display: flex;
+}
+
+.gf-video-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.88);
+}
+
+.gf-video-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+}
+
+.gf-video-modal-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 85vh;
+  background: #000;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--gf-border);
+  margin: 0 auto;
+}
+
+.gf-video-modal-close {
+  position: absolute;
+  top: -2.5rem;
+  right: 0;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 /* ---------- Responsive ---------- */

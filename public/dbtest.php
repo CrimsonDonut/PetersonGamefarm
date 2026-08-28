@@ -1,0 +1,1 @@
+ <?php require_once __DIR__ . '/../config/db.php'; try { $pdo = gf_db(); echo 'Connected OK. '; $count = $pdo->query('SELECT COUNT(*) FROM bloodlines')->fetchColumn(); echo "bloodlines rows: $count"; } catch (Throwable $e) { echo 'DB ERROR: ' . $e->getMessage(); }

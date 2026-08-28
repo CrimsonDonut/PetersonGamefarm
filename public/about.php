@@ -47,7 +47,7 @@
                 </div>
                 <div class="col-lg-7 order-1 order-lg-2">
                     <div class="gf-frame" style="height:420px;">
-                        <img src="assets/images/placeholder_about.jpg" alt="">
+                        <img src="assets/images/placeholder_about.jpg" alt="" style="object-position: center 30%;">
                         <div class="gf-frame-caption">
                             <span class="cap-label">Facility Overview</span>
                             <span class="cap-title">The Breeding Grounds</span>
@@ -72,7 +72,7 @@
                 <!-- Global Sourcing (large photo card) -->
                 <div class="col-md-8">
                     <div class="gf-bento gf-bento-photo">
-                        <div class="gf-bento-media"><img src="assets/images/placeholder_about2.jpg" alt=""></div>
+                        <div class="gf-bento-media"></div>
                         <div class="gf-bento-content">
                             <h3 class="h4">Global Sourcing</h3>
                             <p class="text-light mb-0" style="opacity:.8; max-width:420px;">We bypass the commercial market, working directly with master breeders to acquire pure, unadulterated genetics that serve as our architectural base.</p>
@@ -81,21 +81,21 @@
                 </div>
                 <!-- Peak Condition -->
                 <div class="col-md-4">
-                    <div class="gf-bento gf-bento-photo">
-                        <div class="gf-bento-media"><img src="assets/images/placeholder_about3.jpg" alt=""></div>
-                        <div class="gf-bento-content">
+                    <div class="gf-bento d-flex flex-column justify-content-between">
+                        <div class="gf-bento-icon"><i class="bi bi-activity"></i></div>
+                        <div>
                             <h3 class="h6">Peak Condition</h3>
-                            <p class="text-light mb-0" style="opacity:.8;">Range-raised for athletic vigor, supplemented with elite vitamins for unmatched stamina.</p>
+                            <p>Range-raised for athletic vigor, supplemented with elite vitamins for unmatched stamina.</p>
                         </div>
                     </div>
                 </div>
                 <!-- Proprietary Lines -->
                 <div class="col-md-4">
-                    <div class="gf-bento gf-bento-photo">
-                        <div class="gf-bento-media"><img src="assets/images/placeholder_about4.jpg" alt=""></div>
-                        <div class="gf-bento-content">
+                    <div class="gf-bento d-flex flex-column justify-content-between">
+                        <div class="gf-bento-icon"><i class="bi bi-diagram-3-fill"></i></div>
+                        <div>
                             <h3 class="h6">Proprietary Lines</h3>
-                            <p class="text-light mb-0" style="opacity:.8;">Decades of data-driven breeding to lock in speed, power, and cutting precision.</p>
+                            <p>Decades of data-driven breeding to lock in speed, power, and cutting precision.</p>
                         </div>
                     </div>
                 </div>

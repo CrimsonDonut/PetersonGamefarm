@@ -1,0 +1,168 @@
+-- =========================================================
+-- Peterson Gamefarm — PostgreSQL schema
+-- =========================================================
+-- Replaces:
+--   includes/bloodlines-data.php   (hardcoded PHP array)
+--   data/videos.json               (flat JSON file)
+--
+-- Deliberately NOT included, per site scope:
+--   stock / inventory tables  — site is a marketing/attraction site,
+--                                not an online store; no price or
+--                                availability is shown publicly.
+--   inquiries table            — "Inquire Now" links straight out to
+--                                the Facebook Page; the site itself
+--                                never collects or stores lead data.
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS bloodlines (
+    id               SERIAL PRIMARY KEY,
+    slug             VARCHAR(80)  NOT NULL UNIQUE,
+    name             VARCHAR(120) NOT NULL,
+    generation       VARCHAR(40)  NOT NULL DEFAULT '',
+    summary          TEXT         NOT NULL DEFAULT '',   -- short blurb, used on the grid card
+    intro            TEXT         NOT NULL DEFAULT '',   -- longer intro, used on the detail hero
+    source           VARCHAR(120) NOT NULL DEFAULT '',
+    primary_traits   VARCHAR(160) NOT NULL DEFAULT '',
+    base_cross       VARCHAR(120) NOT NULL DEFAULT '',
+    breeding_status  VARCHAR(60)  NOT NULL DEFAULT 'Active Breeding',
+    sort_order       INTEGER      NOT NULL DEFAULT 0,    -- controls display order on the grid
+    created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- The "Story" paragraphs on a bloodline's detail page (one row per paragraph)
+CREATE TABLE IF NOT EXISTS bloodline_story (
+    id               SERIAL PRIMARY KEY,
+    bloodline_id     INTEGER NOT NULL REFERENCES bloodlines(id) ON DELETE CASCADE,
+    paragraph_order  INTEGER NOT NULL DEFAULT 0,
+    content          TEXT    NOT NULL
+);
+
+-- The "Performance Traits" cards on a bloodline's detail page
+CREATE TABLE IF NOT EXISTS bloodline_traits (
+    id               SERIAL PRIMARY KEY,
+    bloodline_id     INTEGER NOT NULL REFERENCES bloodlines(id) ON DELETE CASCADE,
+    icon             VARCHAR(60)  NOT NULL DEFAULT 'bi-award-fill',  -- Bootstrap Icons class
+    title            VARCHAR(80)  NOT NULL,
+    description      TEXT         NOT NULL,
+    sort_order       INTEGER      NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_bloodline_story_bloodline_id  ON bloodline_story(bloodline_id);
+CREATE INDEX IF NOT EXISTS idx_bloodline_traits_bloodline_id ON bloodline_traits(bloodline_id);
+
+-- Manually curated Facebook videos (replaces data/videos.json)
+CREATE TABLE IF NOT EXISTS videos (
+    id           SERIAL PRIMARY KEY,
+    category     VARCHAR(20) NOT NULL CHECK (category IN ('brooding', 'ranging', 'training', 'shorts')),
+    permalink    TEXT        NOT NULL,
+    title        VARCHAR(160) NOT NULL DEFAULT 'Untitled video',
+    thumb_url    TEXT,
+    meta_label   VARCHAR(120) NOT NULL DEFAULT '',
+    duration     VARCHAR(10)  NOT NULL DEFAULT '',
+    added_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_videos_category ON videos(category);
+
+-- Keep updated_at current on bloodlines automatically
+CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_bloodlines_updated_at ON bloodlines;
+CREATE TRIGGER trg_bloodlines_updated_at
+    BEFORE UPDATE ON bloodlines
+    FOR EACH ROW
+    EXECUTE FUNCTION set_updated_at();
+
+-- =========================================================
+-- Seed data — migrated from the original includes/bloodlines-data.php
+-- =========================================================
+
+INSERT INTO bloodlines (slug, name, generation, summary, intro, source, primary_traits, base_cross, breeding_status, sort_order)
+VALUES
+('ironclad-kelso', 'Ironclad Kelso', 'Generation V',
+ 'Examine the foundational sires that define our registry. Each profile represents generations of ruthless selection and proven dominance.',
+ 'Examine the foundational sires that define our registry. Each profile represents generations of ruthless selection and proven dominance. The Ironclad Kelso is the epitome of raw power and calculated aggression.',
+ 'Original Peterson Stock', 'Power, Intelligence, Endurance', 'Kelso x Hatch', 'Active Breeding', 1),
+
+('midnight-hatch', 'Midnight Hatch', 'Generation VII',
+ 'Renowned for their devastating ground game and sheer physical resilience. A lineage built on pure survival instincts.',
+ 'Renowned for their devastating ground game and sheer physical resilience, the Midnight Hatch is a lineage built on pure survival instincts and relentless forward pressure.',
+ 'Original Peterson Stock', 'Resilience, Ground Game, Durability', 'Hatch x Roundhead', 'Active Breeding', 2),
+
+('solar-sweater', 'Solar Sweater', 'Generation IV',
+ 'Rapid, precise, and highly aggressive. The Solar line dictates the pace of any encounter with terrifying speed.',
+ 'Rapid, precise, and highly aggressive, the Solar Sweater line dictates the pace of any encounter with terrifying speed and razor-sharp precision.',
+ 'Original Peterson Stock', 'Speed, Precision, Aggression', 'Sweater x Kelso', 'Active Breeding', 3),
+
+('crimson-roundhead', 'Crimson Roundhead', 'Generation VI',
+ 'Known for their devastating aerial attacks and incredible stamina. A classic line perfected for modern competition.',
+ 'Known for their devastating aerial attacks and incredible stamina, the Crimson Roundhead is a classic line perfected for modern competition.',
+ 'Original Peterson Stock', 'Aerial Attack, Stamina, Consistency', 'Roundhead x Kelso', 'Active Breeding', 4)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO bloodline_story (bloodline_id, paragraph_order, content)
+SELECT id, 1, 'The Ironclad Kelso bloodline was meticulously developed to create a bird that combines devastating striking power with an unbreakable will. Originating from carefully selected crosses of traditional Kelso lines with robust, heavy-hitting stocks, the goal was to eliminate any vulnerability in endurance.'
+FROM bloodlines WHERE slug = 'ironclad-kelso'
+UNION ALL
+SELECT id, 2, 'Through decades of rigorous culling and breeding only the absolute elite, the modern Ironclad Kelso stands as a testament to uncompromising genetic selection. They are known for their intelligent fighting style, calculated aggression, and an ability to finish encounters decisively.'
+FROM bloodlines WHERE slug = 'ironclad-kelso'
+
+UNION ALL
+SELECT id, 1, 'The Midnight Hatch bloodline was forged to dominate at close range. Bred from resilient, deep-gamed stock, every generation has been selected for its refusal to yield, no matter how the encounter unfolds.'
+FROM bloodlines WHERE slug = 'midnight-hatch'
+UNION ALL
+SELECT id, 2, 'Where other lines rely on speed, Midnight Hatch relies on unrelenting pressure and physical resilience. Decades of controlled breeding have produced a bird that wears opponents down through sheer will and durability.'
+FROM bloodlines WHERE slug = 'midnight-hatch'
+
+UNION ALL
+SELECT id, 1, 'The Solar Sweater bloodline was engineered around a single principle: speed wins fights. Every cross in this line was selected for explosive acceleration and pinpoint accuracy under pressure.'
+FROM bloodlines WHERE slug = 'solar-sweater'
+UNION ALL
+SELECT id, 2, 'The result is a bird that sets the tempo from the opening moment, denying opponents the chance to establish their own rhythm. The Solar line remains one of the fastest, most precise bloodlines in the Peterson registry.'
+FROM bloodlines WHERE slug = 'solar-sweater'
+
+UNION ALL
+SELECT id, 1, 'The Crimson Roundhead traces back to some of the most respected foundational stock in the sport, refined over generations to sharpen its natural aerial game and stamina.'
+FROM bloodlines WHERE slug = 'crimson-roundhead'
+UNION ALL
+SELECT id, 2, 'Modern Crimson Roundheads combine the discipline of a classic bloodline with the conditioning standards of the Peterson program, producing a bird equally capable of a quick finish or a long, grinding contest.'
+FROM bloodlines WHERE slug = 'crimson-roundhead';
+
+INSERT INTO bloodline_traits (bloodline_id, icon, title, description, sort_order)
+SELECT id, 'bi-lightning-charge-fill', 'Devastating Power', 'Renowned for their heavy-hitting strikes. The Ironclad Kelso delivers forceful, damaging blows designed to neutralize opponents quickly.', 1 FROM bloodlines WHERE slug = 'ironclad-kelso'
+UNION ALL
+SELECT id, 'bi-cpu-fill', 'Tactical Intelligence', 'They do not fight blindly. These birds exhibit calculated aggression, analyzing openings and exploiting weaknesses with precision.', 2 FROM bloodlines WHERE slug = 'ironclad-kelso'
+UNION ALL
+SELECT id, 'bi-activity', 'Unbreakable Stamina', 'Built for endurance. The Ironclad line maintains peak physical output long into an encounter, outlasting less conditioned adversaries.', 3 FROM bloodlines WHERE slug = 'ironclad-kelso'
+
+UNION ALL
+SELECT id, 'bi-shield-fill-check', 'Physical Resilience', 'Exceptionally durable, the Midnight Hatch absorbs punishment and keeps pressing forward when lesser birds would break.', 1 FROM bloodlines WHERE slug = 'midnight-hatch'
+UNION ALL
+SELECT id, 'bi-arrow-down-up', 'Ground Dominance', 'A devastating close-range game built on footwork and relentless forward pressure that overwhelms the opponent.', 2 FROM bloodlines WHERE slug = 'midnight-hatch'
+UNION ALL
+SELECT id, 'bi-moon-stars-fill', 'Survival Instinct', 'Generations of unforgiving selection have produced a bird with an unmatched instinct to endure and prevail.', 3 FROM bloodlines WHERE slug = 'midnight-hatch'
+
+UNION ALL
+SELECT id, 'bi-lightning-fill', 'Explosive Speed', 'Bred for terrifying acceleration, the Solar Sweater seizes the initiative in the opening seconds of any encounter.', 1 FROM bloodlines WHERE slug = 'solar-sweater'
+UNION ALL
+SELECT id, 'bi-crosshair', 'Pinpoint Precision', 'Every strike is calculated. This line converts speed into accurate, decisive shots that rarely miss their mark.', 2 FROM bloodlines WHERE slug = 'solar-sweater'
+UNION ALL
+SELECT id, 'bi-fire', 'Relentless Aggression', 'A high-tempo fighting style that keeps constant pressure on the opponent from bell to bell.', 3 FROM bloodlines WHERE slug = 'solar-sweater'
+
+UNION ALL
+SELECT id, 'bi-arrow-up-right-circle-fill', 'Aerial Attack', 'A devastating overhead game that lets the Crimson Roundhead close distance and strike from difficult angles.', 1 FROM bloodlines WHERE slug = 'crimson-roundhead'
+UNION ALL
+SELECT id, 'bi-heart-pulse-fill', 'Incredible Stamina', 'Conditioned for the long game, this line maintains its output well beyond where other bloodlines fade.', 2 FROM bloodlines WHERE slug = 'crimson-roundhead'
+UNION ALL
+SELECT id, 'bi-award-fill', 'Proven Consistency', 'A classic line perfected over generations, prized for delivering dependable performance fight after fight.', 3 FROM bloodlines WHERE slug = 'crimson-roundhead';
+
+-- Migrated from the old data/videos.json (pre-Postgres admin entries)
+INSERT INTO videos (category, permalink, title, thumb_url, meta_label, duration, added_at) VALUES
+('brooding', 'https://www.facebook.com/reel/4435841893335856', 'WPC Genesis 🐓MSblack 🐓Super Choco 🐓MSgrey 🐓Jet/Tornado 🐓Tornado', NULL, '', '30', '2026-08-21T12:08:45+00:00'::timestamptz),
+('shorts', 'https://www.facebook.com/reel/1546138149882330', 'Gameness and Brutally Unlimited feet "Walang Aray! Pang pakunat ng aming mga bloodlines.." Peterson Gamefarm Peterson GF  #PGF #PGFkaliwete #makunatlines #jetsweater #jethatch #UNLIMITEDFEET', NULL, '', '12', '2026-08-27T03:38:42+00:00'::timestamptz);

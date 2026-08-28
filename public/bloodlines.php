@@ -16,7 +16,8 @@
 </head>
 <body>
     <?php require '../includes/navbar.php'; ?>
-    <?php require '../includes/bloodlines-data.php'; ?>
+    <?php require '../models/SQL_Bloodline.php'; ?>
+    <?php $bloodlines = gf_bloodline_all_by_slug(); ?>
 
     <!-- Hero -->
     <section class="pg-hero pg-hero-sm">
@@ -65,7 +66,7 @@
                     <h2 class="h3 mb-2">Secure Your Lineage</h2>
                     <p>Our reserves are strictly limited. Contact us directly to discuss availability and secure elite genetics for your yard.</p>
                 </div>
-                <a href="process-inquiry.php" class="gf-btn flex-shrink-0">Inquire Availability <i class="bi bi-arrow-right"></i></a>
+                <a href="https://facebook.com/peterson.gf.2025" target="_blank" rel="noopener" class="gf-btn flex-shrink-0">Inquire Availability <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </section>

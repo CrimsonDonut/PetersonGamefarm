@@ -18,10 +18,9 @@ $current_page = basename($_SERVER['SCRIPT_NAME']);
                 <a class="nav-link <?php echo ($current_page == 'about.php') ? 'active' : ''; ?>" href="../public/about.php">About</a>
                 <a class="nav-link <?php echo ($current_page == 'bloodlines.php') ? 'active' : ''; ?>" href="../public/bloodlines.php">Bloodlines</a>
                 <a class="nav-link <?php echo ($current_page == 'videos.php') ? 'active' : ''; ?>" href="../public/videos.php">Videos</a>
-                <a class="nav-link <?php echo ($current_page == 'contact.php') ? 'active' : ''; ?>" href="../public/contact.php">Contact</a>
             </div>
-            <div class="d-flex justify-content-center mt-3 mt-lg-0">
-                <a href="../public/process-inquiry.php" class="btn btn-primary ms-lg-auto" role="button" id="inqr-btn">Inquire Now</a>
+            <div class="d-flex align-items-center justify-content-center gap-3 mt-3 mt-lg-0">
+                <a href="https://facebook.com/peterson.gf.2025" target="_blank" rel="noopener" class="btn btn-primary ms-lg-auto" role="button" id="inqr-btn">Inquire Now</a>
             </div>
         </div>
     </div>

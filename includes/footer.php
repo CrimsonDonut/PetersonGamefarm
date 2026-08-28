@@ -42,7 +42,7 @@ if (!isset($current_page)) {
                 <ul class="list-unstyled d-flex flex-column gap-2">
                     <li><a href="../public/about.php" class="footer-link <?php echo ($current_page == 'about.php') ? 'active' : ''; ?>">About</a></li>
                     <li><a href="../public/bloodlines.php" class="footer-link <?php echo ($current_page == 'bloodlines.php') ? 'active' : ''; ?>">Breeders</a></li>
-                    <li><a href="../public/contact.php" class="footer-link <?php echo ($current_page == 'contact.php') ? 'active' : ''; ?>">Shipping Information</a></li>
+                    <li><a href="../public/videos.php" class="footer-link <?php echo ($current_page == 'videos.php') ? 'active' : ''; ?>">Shipping Information</a></li>
 
                 </ul>
             </div>
@@ -51,7 +51,7 @@ if (!isset($current_page)) {
             <div class="col-lg-4 col-md-12 text-md-start text-lg-end">
                 <h5 class="text-uppercase mb-3 footer-heading">Have Questions?</h5>
                 <p class="footer-text small">Get in touch with us today for more details.</p>
-                <a href="../public/process-inquiry.php" class="btn" id="footer-inqr-btn">Inquire Now</a>
+                <a href="https://facebook.com/peterson.gf.2025" target="_blank" rel="noopener" class="btn" id="footer-inqr-btn">Inquire Now</a>
             </div>
 
         </div>
