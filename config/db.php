@@ -1,22 +1,5 @@
 <?php
-/**
- * PostgreSQL connection (PDO).
- *
- * ------------------------------------------------------------------
- * SETUP
- * ------------------------------------------------------------------
- * Set these as real environment variables on your server (or in
- * includes/local-config.php for local dev — see config/config.php):
- *
- *   DB_HOST      default: 127.0.0.1
- *   DB_PORT      default: 5432
- *   DB_NAME      default: peterson_gamefarm
- *   DB_USER      default: postgres
- *   DB_PASS      no default — must be set
- *
- * Then load the schema once:
- *   psql -U your_user -d peterson_gamefarm -f sql/schema.sql
- */
+
 
 require_once __DIR__ . '/config.php';
 
@@ -28,17 +11,20 @@ function gf_db(): PDO
         return $pdo;
     }
 
+
     $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '5432';
-    $name = getenv('DB_NAME') ?: 'peterson_gamefarm';
-    $user = getenv('DB_USER') ?: 'postgres';
+    $port = getenv('DB_PORT') ?: '3306';
+    $name = getenv('DB_NAME') ?: '';
+    $user = getenv('DB_USER') ?: '';
     $pass = getenv('DB_PASS') ?: '';
 
-    $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+
+    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
 
     $pdo = new PDO($dsn, $user, $pass, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 
     return $pdo;

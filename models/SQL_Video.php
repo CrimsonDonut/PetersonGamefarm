@@ -1,6 +1,6 @@
 <?php
 /**
- * Video data access — PostgreSQL-backed, replaces
+ * Video data access — MySQL/MariaDB-backed, replaces
  * includes/video-store.php (which wrote to data/videos.json).
  *
  * Return shape matches the old JSON store so public/videos.php and

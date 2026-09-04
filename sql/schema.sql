@@ -1,5 +1,7 @@
 -- =========================================================
--- Peterson Gamefarm — PostgreSQL schema
+-- Peterson Gamefarm — MySQL / MariaDB schema
+-- (converted from the original PostgreSQL version — see notes below
+-- for what changed, in case you're comparing against old docs)
 -- =========================================================
 -- Replaces:
 --   includes/bloodlines-data.php   (hardcoded PHP array)
@@ -12,99 +14,101 @@
 --   inquiries table            — "Inquire Now" links straight out to
 --                                the Facebook Page; the site itself
 --                                never collects or stores lead data.
+--
+-- CONVERSION NOTES (Postgres -> MySQL):
+--   SERIAL              -> INT AUTO_INCREMENT
+--   TIMESTAMPTZ / now()  -> DATETIME / CURRENT_TIMESTAMP
+--   updated_at trigger   -> replaced with "ON UPDATE CURRENT_TIMESTAMP"
+--                           (MySQL supports this natively, no trigger needed)
+--   INSERT ... RETURNING id  -> not used here; the PHP layer now
+--                           calls PDO::lastInsertId() instead
+--   ON CONFLICT DO NOTHING  -> INSERT IGNORE
+--   TEXT columns no longer have DEFAULT '' (older MySQL/MariaDB
+--   versions don't allow defaults on TEXT/BLOB columns) — the PHP
+--   layer already always supplies a value, so this is safe.
 -- =========================================================
 
+SET NAMES utf8mb4;
+
 CREATE TABLE IF NOT EXISTS bloodlines (
-    id               SERIAL PRIMARY KEY,
+    id               INT AUTO_INCREMENT PRIMARY KEY,
     slug             VARCHAR(80)  NOT NULL UNIQUE,
     name             VARCHAR(120) NOT NULL,
     generation       VARCHAR(40)  NOT NULL DEFAULT '',
-    summary          TEXT         NOT NULL DEFAULT '',   -- short blurb, used on the grid card
-    intro            TEXT         NOT NULL DEFAULT '',   -- longer intro, used on the detail hero
+    summary          TEXT         NOT NULL,
+    intro            TEXT         NOT NULL,
     source           VARCHAR(120) NOT NULL DEFAULT '',
     primary_traits   VARCHAR(160) NOT NULL DEFAULT '',
     base_cross       VARCHAR(120) NOT NULL DEFAULT '',
+    image_url        VARCHAR(255) NULL,
     breeding_status  VARCHAR(60)  NOT NULL DEFAULT 'Active Breeding',
-    sort_order       INTEGER      NOT NULL DEFAULT 0,    -- controls display order on the grid
-    created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now()
-);
+    is_featured      TINYINT(1)   NOT NULL DEFAULT 0,
+    sort_order       INT          NOT NULL DEFAULT 0,
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- The "Story" paragraphs on a bloodline's detail page (one row per paragraph)
 CREATE TABLE IF NOT EXISTS bloodline_story (
-    id               SERIAL PRIMARY KEY,
-    bloodline_id     INTEGER NOT NULL REFERENCES bloodlines(id) ON DELETE CASCADE,
-    paragraph_order  INTEGER NOT NULL DEFAULT 0,
-    content          TEXT    NOT NULL
-);
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    bloodline_id     INT NOT NULL,
+    paragraph_order  INT NOT NULL DEFAULT 0,
+    content          TEXT NOT NULL,
+    CONSTRAINT fk_story_bloodline FOREIGN KEY (bloodline_id) REFERENCES bloodlines(id) ON DELETE CASCADE,
+    INDEX idx_bloodline_story_bloodline_id (bloodline_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- The "Performance Traits" cards on a bloodline's detail page
 CREATE TABLE IF NOT EXISTS bloodline_traits (
-    id               SERIAL PRIMARY KEY,
-    bloodline_id     INTEGER NOT NULL REFERENCES bloodlines(id) ON DELETE CASCADE,
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    bloodline_id     INT NOT NULL,
     icon             VARCHAR(60)  NOT NULL DEFAULT 'bi-award-fill',  -- Bootstrap Icons class
     title            VARCHAR(80)  NOT NULL,
     description      TEXT         NOT NULL,
-    sort_order       INTEGER      NOT NULL DEFAULT 0
-);
-
-CREATE INDEX IF NOT EXISTS idx_bloodline_story_bloodline_id  ON bloodline_story(bloodline_id);
-CREATE INDEX IF NOT EXISTS idx_bloodline_traits_bloodline_id ON bloodline_traits(bloodline_id);
+    sort_order       INT          NOT NULL DEFAULT 0,
+    CONSTRAINT fk_traits_bloodline FOREIGN KEY (bloodline_id) REFERENCES bloodlines(id) ON DELETE CASCADE,
+    INDEX idx_bloodline_traits_bloodline_id (bloodline_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Manually curated Facebook videos (replaces data/videos.json)
 CREATE TABLE IF NOT EXISTS videos (
-    id           SERIAL PRIMARY KEY,
-    category     VARCHAR(20) NOT NULL CHECK (category IN ('brooding', 'ranging', 'training', 'shorts')),
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    category     VARCHAR(20) NOT NULL,
     permalink    TEXT        NOT NULL,
-    title        VARCHAR(160) NOT NULL DEFAULT 'Untitled video',
+    title        TEXT        NOT NULL,   -- Facebook captions can run long; no arbitrary cap
     thumb_url    TEXT,
-    meta_label   VARCHAR(120) NOT NULL DEFAULT '',
+    meta_label   TEXT        NOT NULL,
     duration     VARCHAR(10)  NOT NULL DEFAULT '',
-    added_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS idx_videos_category ON videos(category);
-
--- Keep updated_at current on bloodlines automatically
-CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = now();
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_bloodlines_updated_at ON bloodlines;
-CREATE TRIGGER trg_bloodlines_updated_at
-    BEFORE UPDATE ON bloodlines
-    FOR EACH ROW
-    EXECUTE FUNCTION set_updated_at();
+    added_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_video_category CHECK (category IN ('brooding', 'ranging', 'training', 'shorts')),
+    INDEX idx_videos_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
 -- Seed data — migrated from the original includes/bloodlines-data.php
 -- =========================================================
 
-INSERT INTO bloodlines (slug, name, generation, summary, intro, source, primary_traits, base_cross, breeding_status, sort_order)
+INSERT IGNORE INTO bloodlines (slug, name, generation, summary, intro, source, primary_traits, base_cross, breeding_status, is_featured, sort_order)
 VALUES
 ('ironclad-kelso', 'Ironclad Kelso', 'Generation V',
  'Examine the foundational sires that define our registry. Each profile represents generations of ruthless selection and proven dominance.',
  'Examine the foundational sires that define our registry. Each profile represents generations of ruthless selection and proven dominance. The Ironclad Kelso is the epitome of raw power and calculated aggression.',
- 'Original Peterson Stock', 'Power, Intelligence, Endurance', 'Kelso x Hatch', 'Active Breeding', 1),
+ 'Original Peterson Stock', 'Power, Intelligence, Endurance', 'Kelso x Hatch', 'Active Breeding', 1, 1),
 
 ('midnight-hatch', 'Midnight Hatch', 'Generation VII',
  'Renowned for their devastating ground game and sheer physical resilience. A lineage built on pure survival instincts.',
  'Renowned for their devastating ground game and sheer physical resilience, the Midnight Hatch is a lineage built on pure survival instincts and relentless forward pressure.',
- 'Original Peterson Stock', 'Resilience, Ground Game, Durability', 'Hatch x Roundhead', 'Active Breeding', 2),
+ 'Original Peterson Stock', 'Resilience, Ground Game, Durability', 'Hatch x Roundhead', 'Active Breeding', 1, 2),
 
 ('solar-sweater', 'Solar Sweater', 'Generation IV',
  'Rapid, precise, and highly aggressive. The Solar line dictates the pace of any encounter with terrifying speed.',
  'Rapid, precise, and highly aggressive, the Solar Sweater line dictates the pace of any encounter with terrifying speed and razor-sharp precision.',
- 'Original Peterson Stock', 'Speed, Precision, Aggression', 'Sweater x Kelso', 'Active Breeding', 3),
+ 'Original Peterson Stock', 'Speed, Precision, Aggression', 'Sweater x Kelso', 'Active Breeding', 1, 3),
 
 ('crimson-roundhead', 'Crimson Roundhead', 'Generation VI',
  'Known for their devastating aerial attacks and incredible stamina. A classic line perfected for modern competition.',
  'Known for their devastating aerial attacks and incredible stamina, the Crimson Roundhead is a classic line perfected for modern competition.',
- 'Original Peterson Stock', 'Aerial Attack, Stamina, Consistency', 'Roundhead x Kelso', 'Active Breeding', 4)
-ON CONFLICT (slug) DO NOTHING;
+ 'Original Peterson Stock', 'Aerial Attack, Stamina, Consistency', 'Roundhead x Kelso', 'Active Breeding', 0, 4);
 
 INSERT INTO bloodline_story (bloodline_id, paragraph_order, content)
 SELECT id, 1, 'The Ironclad Kelso bloodline was meticulously developed to create a bird that combines devastating striking power with an unbreakable will. Originating from carefully selected crosses of traditional Kelso lines with robust, heavy-hitting stocks, the goal was to eliminate any vulnerability in endurance.'
@@ -162,7 +166,7 @@ SELECT id, 'bi-heart-pulse-fill', 'Incredible Stamina', 'Conditioned for the lon
 UNION ALL
 SELECT id, 'bi-award-fill', 'Proven Consistency', 'A classic line perfected over generations, prized for delivering dependable performance fight after fight.', 3 FROM bloodlines WHERE slug = 'crimson-roundhead';
 
--- Migrated from the old data/videos.json (pre-Postgres admin entries)
+-- Migrated from the old data/videos.json (pre-database admin entries)
 INSERT INTO videos (category, permalink, title, thumb_url, meta_label, duration, added_at) VALUES
-('brooding', 'https://www.facebook.com/reel/4435841893335856', 'WPC Genesis 🐓MSblack 🐓Super Choco 🐓MSgrey 🐓Jet/Tornado 🐓Tornado', NULL, '', '30', '2026-08-21T12:08:45+00:00'::timestamptz),
-('shorts', 'https://www.facebook.com/reel/1546138149882330', 'Gameness and Brutally Unlimited feet "Walang Aray! Pang pakunat ng aming mga bloodlines.." Peterson Gamefarm Peterson GF  #PGF #PGFkaliwete #makunatlines #jetsweater #jethatch #UNLIMITEDFEET', NULL, '', '12', '2026-08-27T03:38:42+00:00'::timestamptz);
+('brooding', 'https://www.facebook.com/reel/4435841893335856', 'WPC Genesis 🐓MSblack 🐓Super Choco 🐓MSgrey 🐓Jet/Tornado 🐓Tornado', NULL, '', '30', '2026-08-21 12:08:45'),
+('shorts', 'https://www.facebook.com/reel/1546138149882330', 'Gameness and Brutally Unlimited feet "Walang Aray! Pang pakunat ng aming mga bloodlines.." Peterson Gamefarm Peterson GF  #PGF #PGFkaliwete #makunatlines #jetsweater #jethatch #UNLIMITEDFEET', NULL, '', '12', '2026-08-27 03:38:42');

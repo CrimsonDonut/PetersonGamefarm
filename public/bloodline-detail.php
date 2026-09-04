@@ -42,7 +42,7 @@ if ($bl === null) {
     <!-- Hero -->
     <section class="pg-hero pg-hero-sm">
         <div class="pg-hero-media">
-            <img src="assets/images/rooster-hero.png" alt="<?php echo htmlspecialchars($bl['name']); ?>">
+            <img src="<?php echo htmlspecialchars($bl['image_url'] ?? '' ?: 'assets/images/rooster-hero.png'); ?>" alt="<?php echo htmlspecialchars($bl['name']); ?>">
         </div>
         <div class="container">
             <div style="max-width:640px;">

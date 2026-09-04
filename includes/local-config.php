@@ -23,9 +23,9 @@ putenv('ADMIN_PASSWORD_HASH=$2y$12$T6duOJNQ2pseXu4011gHl.W0BqTIIThfjr3JAvcwNSx2a
 putenv('FB_APP_ID=');
 putenv('FB_APP_SECRET=');
 
-// PostgreSQL connection — fill these in with your local Postgres setup
+
 putenv('DB_HOST=127.0.0.1');
-putenv('DB_PORT=5432');
+putenv('DB_PORT=3306');
 putenv('DB_NAME=peterson_gamefarm');
-putenv('DB_USER=postgres');
-putenv('DB_PASS=ton0127');
+putenv('DB_USER=root');
+putenv('DB_PASS=');

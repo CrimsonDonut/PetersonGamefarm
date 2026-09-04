@@ -1,6 +1,6 @@
 <?php
 /**
- * Bloodline data access — PostgreSQL-backed, replaces the old
+ * Bloodline data access — MySQL/MariaDB-backed, replaces the old
  * includes/bloodlines-data.php hardcoded array.
  *
  * Return shapes are deliberately kept identical to the old array
@@ -18,13 +18,14 @@ require_once __DIR__ . '/../config/db.php';
 function gf_bloodline_all_by_slug(): array
 {
     return gf_db_try(function (PDO $pdo) {
-        $stmt = $pdo->query('SELECT slug, name, summary, generation FROM bloodlines ORDER BY sort_order ASC, name ASC');
+        $stmt = $pdo->query('SELECT slug, name, summary, generation, image_url FROM bloodlines ORDER BY sort_order ASC, name ASC');
         $out = [];
         foreach ($stmt->fetchAll() as $row) {
             $out[$row['slug']] = [
                 'name'       => $row['name'],
                 'summary'    => $row['summary'],
                 'generation' => $row['generation'],
+                'image_url'  => $row['image_url'],
             ];
         }
         return $out;
@@ -92,11 +93,37 @@ function gf_bloodline_hydrate(PDO $pdo, array $row): array
         'source'         => $row['source'],
         'primary_traits' => $row['primary_traits'],
         'base_cross'     => $row['base_cross'],
+        'image_url'      => $row['image_url'] ?? null,
         'status'         => $row['breeding_status'],
+        'featured'       => !empty($row['is_featured']),
         'sort_order'     => (int) $row['sort_order'],
         'story'          => $story,
         'traits'         => $traits,
     ];
+}
+
+/**
+ * Bloodlines marked "featured" for the homepage, ordered for display.
+ * Falls back to the top $limit by sort_order if none are marked yet,
+ * so the homepage section never renders empty by default.
+ */
+function gf_bloodline_featured(int $limit = 3): array
+{
+    return gf_db_try(function (PDO $pdo) use ($limit) {
+        $stmt = $pdo->prepare('SELECT * FROM bloodlines WHERE is_featured = 1 ORDER BY sort_order ASC, name ASC LIMIT :lim');
+        $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll();
+
+        if (empty($rows)) {
+            $stmt = $pdo->prepare('SELECT * FROM bloodlines ORDER BY sort_order ASC, name ASC LIMIT :lim');
+            $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+            $stmt->execute();
+            $rows = $stmt->fetchAll();
+        }
+
+        return array_map(fn($row) => gf_bloodline_hydrate($pdo, $row), $rows);
+    }, []);
 }
 
 /**
@@ -123,16 +150,18 @@ function gf_bloodline_save(?int $id, array $data): ?int
                 'source'          => $data['source'] ?? '',
                 'primary_traits'  => $data['primary_traits'] ?? '',
                 'base_cross'      => $data['base_cross'] ?? '',
+                'image_url'       => ($data['image_url'] ?? '') !== '' ? $data['image_url'] : null,
                 'breeding_status' => $data['status'] ?? 'Active Breeding',
+                'is_featured'     => !empty($data['featured']) ? 1 : 0,
                 'sort_order'      => (int) ($data['sort_order'] ?? 0),
             ];
 
             if ($id === null) {
                 $cols = implode(', ', array_keys($fields));
                 $placeholders = ':' . implode(', :', array_keys($fields));
-                $stmt = $pdo->prepare("INSERT INTO bloodlines ({$cols}) VALUES ({$placeholders}) RETURNING id");
+                $stmt = $pdo->prepare("INSERT INTO bloodlines ({$cols}) VALUES ({$placeholders})");
                 $stmt->execute($fields);
-                $id = (int) $stmt->fetchColumn();
+                $id = (int) $pdo->lastInsertId();
             } else {
                 $setSql = implode(', ', array_map(fn($c) => "{$c} = :{$c}", array_keys($fields)));
                 $stmt = $pdo->prepare("UPDATE bloodlines SET {$setSql} WHERE id = :id");

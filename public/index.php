@@ -11,11 +11,15 @@
 
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/pages.css">
     <link rel="icon" type="image" href="assets/images/favicon.png">
 </head>
 <body>
     <?php require '../includes/navbar.php'; ?>
+    <?php require '../models/SQL_Bloodline.php'; ?>
+    <?php $featured = gf_bloodline_featured(3); ?>
     
 
 <!-- Radial Background -->
@@ -74,6 +78,45 @@
 
 
     
+    <?php if (!empty($featured)): ?>
+    <section class="gf-section">
+        <div class="container">
+            <div class="mb-5">
+                <h2 class="gf-heading h1">FEATURED <span style="color:var(--gf-red);">BLOODLINES</span></h2>
+                <p class="text-light mt-3" style="opacity:.75; max-width:640px;">
+                    Examine the foundational sires that define our registry. Each profile represents generations of ruthless selection and proven dominance.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <?php foreach ($featured as $bl): ?>
+                <div class="col-md-6 col-lg-4">
+                    <a href="bloodline-detail.php?slug=<?php echo urlencode($bl['slug']); ?>" class="text-decoration-none">
+                        <div class="gf-card">
+                            <div class="gf-frame">
+                                <?php if (!empty($bl['image_url'])): ?>
+                                    <img src="<?php echo htmlspecialchars($bl['image_url']); ?>" alt="<?php echo htmlspecialchars($bl['name']); ?>">
+                                <?php else: ?>
+                                    <i class="bi bi-feather"></i>
+                                <?php endif; ?>
+                            </div>
+                            <div class="gf-card-body">
+                                <h3 class="h5"><?php echo htmlspecialchars($bl['name']); ?></h3>
+                                <p><?php echo htmlspecialchars($bl['summary']); ?></p>
+                                <div class="gf-card-foot">
+                                    <span class="gf-tag"><?php echo htmlspecialchars($bl['generation']); ?></span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <div class="container my-5">
         
     </div>

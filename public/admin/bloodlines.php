@@ -60,7 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'source'         => trim($_POST['source'] ?? ''),
                 'primary_traits' => trim($_POST['primary_traits'] ?? ''),
                 'base_cross'     => trim($_POST['base_cross'] ?? ''),
+                'image_url'      => trim($_POST['image_url'] ?? ''),
                 'status'         => trim($_POST['status'] ?? 'Active Breeding'),
+                'featured'       => !empty($_POST['featured']),
                 'sort_order'     => (int) ($_POST['sort_order'] ?? 0),
                 'story'          => array_values($story),
                 'traits'         => $traits,
@@ -70,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($savedId !== null) {
                 $message = ($id === null ? 'Bloodline added.' : 'Bloodline updated.');
             } else {
-                $message = 'Something went wrong saving that bloodline. (Is the slug unique? Is Postgres reachable?)';
+                $message = 'Something went wrong saving that bloodline. (Is the slug unique? Is the database reachable?)';
                 $messageType = 'error';
             }
         }
@@ -175,6 +177,19 @@ if (empty($formStory)) {
                            value="<?php echo htmlspecialchars($editing['sort_order'] ?? 0); ?>">
                 </div>
 
+                <div class="col-md-8">
+                    <label class="admin-label form-label">Image URL <span style="opacity:.5;">(path or link to a photo — used on the Bloodlines grid, detail page, and homepage)</span></label>
+                    <input type="text" name="image_url" class="form-control admin-field"
+                           placeholder="assets/images/ironclad-kelso.jpg" value="<?php echo htmlspecialchars($editing['image_url'] ?? ''); ?>">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check">
+                        <input type="checkbox" name="featured" value="1" class="form-check-input" id="featured-check"
+                               <?php echo !empty($editing['featured']) ? 'checked' : ''; ?>>
+                        <label class="form-check-label admin-label" for="featured-check">Show as Featured on Homepage</label>
+                    </div>
+                </div>
+
                 <div class="col-md-6">
                     <label class="admin-label form-label">Source</label>
                     <input type="text" name="source" class="form-control admin-field"
@@ -260,6 +275,9 @@ if (empty($formStory)) {
                             <div class="text-white" style="font-weight:600;"><?php echo htmlspecialchars($bl['name']); ?></div>
                             <div style="font-size:.78rem; color:var(--gf-red);"><?php echo htmlspecialchars($bl['generation']); ?></div>
                         </div>
+                        <?php if (!empty($bl['featured'])): ?>
+                            <span style="font-size:.68rem; padding:.2rem .55rem; border-radius:.25rem; background:rgba(255,209,4,.12); color:var(--gf-gold); border:1px solid rgba(255,209,4,.4); white-space:nowrap;">★ Featured</span>
+                        <?php endif; ?>
                     </div>
                     <p style="font-size:.85rem; opacity:.65; color:#fff;" class="mb-3"><?php echo htmlspecialchars($bl['summary']); ?></p>
                     <div class="d-flex gap-2">

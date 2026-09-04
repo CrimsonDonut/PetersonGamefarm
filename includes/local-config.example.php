@@ -23,9 +23,14 @@ putenv('ADMIN_PASSWORD_HASH=paste-your-generated-hash-here');
 putenv('FB_APP_ID=');
 putenv('FB_APP_SECRET=');
 
-// PostgreSQL connection — required for bloodline & video management
+// MySQL / MariaDB connection — required for bloodline & video management.
+// NOTE: InfinityFree blocks remote MySQL connections on free accounts —
+// this must point at a LOCAL MySQL/MariaDB install (e.g. via XAMPP) for
+// development. Your live InfinityFree DB_* values only ever go on the
+// server itself (set as real env vars there, or in a local-config.php
+// you upload but never commit).
 putenv('DB_HOST=127.0.0.1');
-putenv('DB_PORT=5432');
+putenv('DB_PORT=3306');
 putenv('DB_NAME=peterson_gamefarm');
-putenv('DB_USER=postgres');
-putenv('DB_PASS=your-postgres-password');
+putenv('DB_USER=root');
+putenv('DB_PASS=your-mysql-password');
