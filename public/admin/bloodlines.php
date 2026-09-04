@@ -2,6 +2,7 @@
 session_start();
 require '../../includes/admin-auth.php';
 require '../../models/SQL_Bloodline.php';
+require '../../includes/image-upload.php';
 
 gf_admin_require_login();
 
@@ -21,7 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     } elseif (($_POST['action'] ?? '') === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
+        $toDelete = gf_bloodline_find_by_id($id);
         gf_bloodline_delete($id);
+        if ($toDelete) {
+            gf_delete_uploaded_image($toDelete['image_url'] ?? null, 'bloodlines');
+        }
         $message = 'Bloodline removed.';
     } elseif (($_POST['action'] ?? '') === 'save') {
         $id   = !empty($_POST['id']) ? (int) $_POST['id'] : null;
@@ -51,29 +56,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
 
-            $data = [
-                'slug'           => $slug,
-                'name'           => $name,
-                'generation'     => trim($_POST['generation'] ?? ''),
-                'summary'        => trim($_POST['summary'] ?? ''),
-                'intro'          => trim($_POST['intro'] ?? ''),
-                'source'         => trim($_POST['source'] ?? ''),
-                'primary_traits' => trim($_POST['primary_traits'] ?? ''),
-                'base_cross'     => trim($_POST['base_cross'] ?? ''),
-                'image_url'      => trim($_POST['image_url'] ?? ''),
-                'status'         => trim($_POST['status'] ?? 'Active Breeding'),
-                'featured'       => !empty($_POST['featured']),
-                'sort_order'     => (int) ($_POST['sort_order'] ?? 0),
-                'story'          => array_values($story),
-                'traits'         => $traits,
-            ];
+            // Image: keep the existing one by default (edits), unless a new
+            // file was uploaded or "Remove image" was checked.
+            $existingImageUrl = ($id !== null) ? (gf_bloodline_find_by_id($id)['image_url'] ?? null) : null;
+            $imageUrl = $existingImageUrl;
 
-            $savedId = gf_bloodline_save($id, $data);
-            if ($savedId !== null) {
-                $message = ($id === null ? 'Bloodline added.' : 'Bloodline updated.');
-            } else {
-                $message = 'Something went wrong saving that bloodline. (Is the slug unique? Is the database reachable?)';
+            $upload = gf_handle_image_upload($_FILES['image'] ?? [], 'bloodlines');
+            if (!$upload['ok']) {
+                $message = $upload['error'];
                 $messageType = 'error';
+            } elseif ($upload['path'] !== null) {
+                // A new file was uploaded — swap it in and clean up the old one.
+                gf_delete_uploaded_image($existingImageUrl, 'bloodlines');
+                $imageUrl = $upload['path'];
+            } elseif (!empty($_POST['remove_image'])) {
+                gf_delete_uploaded_image($existingImageUrl, 'bloodlines');
+                $imageUrl = null;
+            }
+
+            if ($messageType === 'error') {
+                // Upload itself failed validation — stop here, don't save.
+            } else {
+                $data = [
+                    'slug'           => $slug,
+                    'name'           => $name,
+                    'generation'     => trim($_POST['generation'] ?? ''),
+                    'summary'        => trim($_POST['summary'] ?? ''),
+                    'intro'          => trim($_POST['intro'] ?? ''),
+                    'source'         => trim($_POST['source'] ?? ''),
+                    'primary_traits' => trim($_POST['primary_traits'] ?? ''),
+                    'base_cross'     => trim($_POST['base_cross'] ?? ''),
+                    'image_url'      => $imageUrl ?? '',
+                    'status'         => trim($_POST['status'] ?? 'Active Breeding'),
+                    'featured'       => !empty($_POST['featured']),
+                    'sort_order'     => (int) ($_POST['sort_order'] ?? 0),
+                    'story'          => array_values($story),
+                    'traits'         => $traits,
+                ];
+
+                $savedId = gf_bloodline_save($id, $data);
+                if ($savedId !== null) {
+                    $message = ($id === null ? 'Bloodline added.' : 'Bloodline updated.');
+                } else {
+                    $message = 'Something went wrong saving that bloodline. (Is the slug unique? Is the database reachable?)';
+                    $messageType = 'error';
+                }
             }
         }
     }
@@ -139,7 +166,7 @@ if (empty($formStory)) {
         <div class="gf-panel mb-5">
             <h3 class="h6"><?php echo $editing ? 'Edit "' . htmlspecialchars($editing['name']) . '"' : 'Add a Bloodline'; ?></h3>
 
-            <form method="post" class="row g-3">
+            <form method="post" class="row g-3" enctype="multipart/form-data">
                 <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(gf_csrf_token()); ?>">
                 <input type="hidden" name="action" value="save">
                 <input type="hidden" name="id" value="<?php echo htmlspecialchars($editing['id'] ?? ''); ?>">
@@ -178,9 +205,20 @@ if (empty($formStory)) {
                 </div>
 
                 <div class="col-md-8">
-                    <label class="admin-label form-label">Image URL <span style="opacity:.5;">(path or link to a photo — used on the Bloodlines grid, detail page, and homepage)</span></label>
-                    <input type="text" name="image_url" class="form-control admin-field"
-                           placeholder="assets/images/ironclad-kelso.jpg" value="<?php echo htmlspecialchars($editing['image_url'] ?? ''); ?>">
+                    <label class="admin-label form-label">Photo <span style="opacity:.5;">(JPG, PNG, WEBP, or GIF — max 5MB. Used on the Bloodlines grid, detail page, and homepage)</span></label>
+
+                    <?php if (!empty($editing['image_url'])): ?>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <img src="../<?php echo htmlspecialchars($editing['image_url']); ?>" alt="Current photo"
+                             style="width:80px; height:80px; object-fit:cover; border-radius:.4rem; border:1px solid rgba(255,255,255,.15);">
+                        <div class="form-check">
+                            <input type="checkbox" name="remove_image" value="1" class="form-check-input" id="remove-image-check">
+                            <label class="form-check-label admin-label" for="remove-image-check">Remove current photo</label>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control admin-field">
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                     <div class="form-check">
