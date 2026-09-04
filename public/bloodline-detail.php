@@ -105,10 +105,10 @@ if ($bl === null) {
                 </p>
             </div>
             <div class="row g-4">
-                <?php foreach ($bl['traits'] as $trait): ?>
+                <?php foreach ($bl['traits'] as $i => $trait): ?>
                 <div class="col-md-4">
                     <div class="gf-trait">
-                        <div class="gf-icon-circle"><i class="bi <?php echo htmlspecialchars($trait['icon']); ?>"></i></div>
+                        <div class="gf-icon-circle"><?php echo str_pad($i + 1, 2, '0', STR_PAD_LEFT); ?></div>
                         <h3><?php echo htmlspecialchars($trait['title']); ?></h3>
                         <p><?php echo htmlspecialchars($trait['desc']); ?></p>
                     </div>

@@ -42,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $story = array_filter(array_map('trim', $_POST['story'] ?? []), fn($p) => $p !== '');
 
             $traits = [];
-            $icons = $_POST['trait_icon'] ?? [];
             $titles = $_POST['trait_title'] ?? [];
             $descs = $_POST['trait_desc'] ?? [];
             foreach ($titles as $i => $t) {
@@ -50,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     continue;
                 }
                 $traits[] = [
-                    'icon' => $icons[$i] ?? '',
                     'title' => $t,
                     'desc' => $descs[$i] ?? '',
                 ];
@@ -82,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'name'           => $name,
                     'generation'     => trim($_POST['generation'] ?? ''),
                     'summary'        => trim($_POST['summary'] ?? ''),
-                    'intro'          => trim($_POST['intro'] ?? ''),
+                    'intro'          => trim($_POST['summary'] ?? ''), // same field — see admin form
                     'source'         => trim($_POST['source'] ?? ''),
                     'primary_traits' => trim($_POST['primary_traits'] ?? ''),
                     'base_cross'     => trim($_POST['base_cross'] ?? ''),
@@ -240,12 +238,8 @@ if (empty($formStory)) {
                 </div>
 
                 <div class="col-12">
-                    <label class="admin-label form-label">Summary <span style="opacity:.5;">(short blurb — used on the grid card)</span></label>
-                    <textarea name="summary" class="form-control admin-field" rows="2"><?php echo htmlspecialchars($editing['summary'] ?? ''); ?></textarea>
-                </div>
-                <div class="col-12">
-                    <label class="admin-label form-label">Intro <span style="opacity:.5;">(longer intro — used on the detail page hero)</span></label>
-                    <textarea name="intro" class="form-control admin-field" rows="2"><?php echo htmlspecialchars($editing['intro'] ?? ''); ?></textarea>
+                    <label class="admin-label form-label">Description <span style="opacity:.5;">(used on the grid card, homepage, and the detail page hero)</span></label>
+                    <textarea name="summary" class="form-control admin-field" rows="3"><?php echo htmlspecialchars($editing['summary'] ?? ''); ?></textarea>
                 </div>
 
                 <!-- Story paragraphs -->
@@ -267,19 +261,16 @@ if (empty($formStory)) {
                 <!-- Traits -->
                 <div class="col-12 mt-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="admin-label form-label mb-0">Performance Traits <span style="opacity:.5;">(icon uses a Bootstrap Icons class, e.g. bi-lightning-charge-fill)</span></label>
+                        <label class="admin-label form-label mb-0">Performance Traits</label>
                         <button type="button" class="gf-btn" style="padding:.4rem .9rem; font-size:.7rem;" id="add-trait-row">+ Add Trait</button>
                     </div>
                     <div id="trait-rows" class="d-flex flex-column gap-2">
                         <?php foreach ($formTraits as $trait): ?>
                         <div class="row g-2 align-items-start trait-row">
-                            <div class="col-md-2">
-                                <input type="text" name="trait_icon[]" class="form-control admin-field" placeholder="bi-award-fill" value="<?php echo htmlspecialchars($trait['icon']); ?>">
-                            </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <input type="text" name="trait_title[]" class="form-control admin-field" placeholder="Trait title" value="<?php echo htmlspecialchars($trait['title']); ?>">
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-7">
                                 <textarea name="trait_desc[]" class="form-control admin-field" rows="1" placeholder="Trait description"><?php echo htmlspecialchars($trait['desc']); ?></textarea>
                             </div>
                             <div class="col-md-1">
@@ -350,9 +341,8 @@ if (empty($formStory)) {
             var row = document.createElement('div');
             row.className = 'row g-2 align-items-start trait-row';
             row.innerHTML =
-                '<div class="col-md-2"><input type="text" name="trait_icon[]" class="form-control admin-field" placeholder="bi-award-fill"></div>' +
-                '<div class="col-md-3"><input type="text" name="trait_title[]" class="form-control admin-field" placeholder="Trait title"></div>' +
-                '<div class="col-md-6"><textarea name="trait_desc[]" class="form-control admin-field" rows="1" placeholder="Trait description"></textarea></div>' +
+                '<div class="col-md-4"><input type="text" name="trait_title[]" class="form-control admin-field" placeholder="Trait title"></div>' +
+                '<div class="col-md-7"><textarea name="trait_desc[]" class="form-control admin-field" rows="1" placeholder="Trait description"></textarea></div>' +
                 '<div class="col-md-1"><button type="button" class="row-remove btn btn-sm w-100" onclick="this.closest(\'.trait-row\').remove()">✕</button></div>';
             container.appendChild(row);
         });
